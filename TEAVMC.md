@@ -1,6 +1,6 @@
-# teavmc: an unofficial, experimental fork of TeaVM
+# An unofficial, experimental fork of TeaVM (teavmc)
 
-This is not TeaVM and not affiliated with it. [TeaVM](https://github.com/konsoletyper/teavm) is Alexey Andreev's ahead-of-time compiler for Java bytecode; all credit for it is his and its contributors'. This fork is licensed like TeaVM (Apache-2.0) and follows its releases.
+This is not TeaVM and not affiliated with it. The fork lives at [j2native/teavm](https://github.com/j2native/teavm); the GitHub organisation was called teavmc until December 2026, and the code, the scorecard and the workflows still use that name for what this fork adds. An organisation called teavmc on GitHub today is not ours. [TeaVM](https://github.com/konsoletyper/teavm) is Alexey Andreev's ahead-of-time compiler for Java bytecode; all credit for it is his and its contributors'. This fork is licensed like TeaVM (Apache-2.0) and follows its releases.
 
 ## What this fork tries
 

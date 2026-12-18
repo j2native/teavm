@@ -1,4 +1,4 @@
-> **This is teavmc, an unofficial, experimental fork of TeaVM, not affiliated with it.** What it tries and why: [TEAVMC.md](TEAVMC.md). For TeaVM itself go to [konsoletyper/teavm](https://github.com/konsoletyper/teavm).
+> **This is the TeaVM fork of [j2native](https://github.com/j2native), called teavmc until December 2026: unofficial, experimental, not affiliated with TeaVM.** What it tries and why: [TEAVMC.md](TEAVMC.md). For TeaVM itself go to [konsoletyper/teavm](https://github.com/konsoletyper/teavm).
 
 # TeaVM
 
