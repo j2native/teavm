@@ -9,7 +9,8 @@
 # usage: run.sh <teavm-cli-all.jar> <out-dir>
 # env:   CC (default clang), STRIP (default strip, or llvm-strip), CARGO (default cargo), THREADS (default 8),
 #        ROUNDS (default 3), SECONDS_EACH (default 2), RUST_TARGET (Windows: x86_64-pc-windows-gnullvm),
-#        TEAVM_JVM_MAX (default 768m)
+#        TEAVM_JVM_MAX (default 768m), J2LLVM (the j2llvm -all jar: adds a column with the same class file compiled
+#        through LLVM in the JVM, with no C compiler; github.com/j2native/j2llvm)
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -92,6 +93,18 @@ for mode in none normal; do
     done
 done
 
+# j2llvm: the class file that TeaVM translates above, straight to a library; clang is not on its path
+if [ -n "${J2LLVM:-}" ]; then
+    mkdir -p "$out/j2llvm-classes/kernelyuv" && cp "$out/java-classes/kernelyuv/"*.class "$out/j2llvm-classes/kernelyuv/"
+    java_exe=$(command -v java)
+    for f in "${flagsets[@]}"; do
+        level="-O 2"; [ $f = O3n ] && level="-O 3 --cpu native"
+        t=$(date +%s%N)
+        PATH=/usr/bin "$java_exe" -jar "$(native "$J2LLVM")" "$(native "$out/j2llvm-classes")" -o "$(native "$out/yuv_j2llvm_$f.$lib")" $level
+        build_ms[j2llvm_$f]=$(ms $t)
+    done
+fi
+
 # the JVM variants
 mkdir -p "$out/jvm-classes"
 t=$(date +%s%N)
@@ -130,6 +143,10 @@ for round in $(seq "$ROUNDS"); do
                             yuv_kernel_teavmc$form teavm_main $threads $SECONDS_EACH "$input" \
                             | sed "s/^/teavm_${mode}_$f /") >> "$runs" || echo "teavm_${mode}${form}_$f FAILED" >> "$runs"
                     done
+                    if [ -n "${J2LLVM:-}" ]; then
+                        (cd "$out" && ./yuvbench$exe "$(native "$out/yuv_j2llvm_$f.$lib")" yuv_kernel_teavmc$form - $threads \
+                            $SECONDS_EACH "$input" | sed "s/^/j2llvm_$f /") >> "$runs" || echo "j2llvm${form}_$f FAILED" >> "$runs"
+                    fi
                 done
             done
             for k in plain pairs vector; do
@@ -170,8 +187,10 @@ lines() { grep -v '^\s*$' "$1" | grep -v '^\s*//' | grep -v '^\s*\*' | grep -v '
     echo
     echo "## Build, size, lines"
     echo
-    for key in c_O2 c_O3n rust_O2 rust_O3n teavm_none_O2 teavm_none_O3n teavm_normal_O2 teavm_normal_O3n; do
-        name=${key/teavm_/yuv_teavm_}; name=${name/c_/yuv_c_}; name=${name/rust_/yuv_rust_}
+    keys="c_O2 c_O3n rust_O2 rust_O3n teavm_none_O2 teavm_none_O3n teavm_normal_O2 teavm_normal_O3n"
+    [ -n "${J2LLVM:-}" ] && keys="$keys j2llvm_O2 j2llvm_O3n"
+    for key in $keys; do
+        name=${key/teavm_/yuv_teavm_}; name=${name/c_/yuv_c_}; name=${name/rust_/yuv_rust_}; name=${name/j2llvm_/yuv_j2llvm_}
         echo "- $key: build ${build_ms[$key]} ms, library ${size_bytes[$name]:-?} bytes stripped"
     done
     echo "- jvm: javac ${build_ms[jvm]} ms; needs a JVM at run time"

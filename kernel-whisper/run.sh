@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # F2: do speech-model kernels (broadcast and multiply-add tile, masked tail, fp16 upcast, int8 dot) vectorize from
 # teavmc's C as from hand-written C? Builds C plain, C AVX2 intrinsics, teavmc (--gc none) and runs the Vector API.
-# usage: run.sh <teavm-cli-all.jar> <out-dir>     env: CC (default clang), STRIP (default strip)
+# usage: run.sh <teavm-cli-all.jar> <out-dir>     env: CC (default clang), STRIP (default strip),
+#        J2LLVM (the j2llvm -all jar: adds the same class file compiled through LLVM in the JVM, with no C compiler)
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/.." && pwd)
@@ -43,6 +44,14 @@ for f in c teavmc; do
 done
 javac --add-modules jdk.incubator.vector -d "$(native "$out/jvm")" "$(native "$here/jvm/KernelTileVec.java")"
 
+if [ -n "${J2LLVM:-}" ]; then
+    mkdir -p "$out/j2llvm/kwhisper" "$out/j2llvm-bench" && cp "$out/classes/kwhisper/"*.class "$out/j2llvm/kwhisper/"
+    javac --release 21 -nowarn -cp "$(native "$fixed")${exe:+;}$([ -z "$exe" ] && echo :)$(native "$out/classes")" -d "$(native "$out/j2llvm")" \
+        "$(native "$here/j2llvm/kwhisper/KernelExports.java")"
+    javac -d "$(native "$out/j2llvm-bench")" "$(native "$here/j2llvm/WhisperBench.java")"
+    java -jar "$(native "$J2LLVM")" "$(native "$out/j2llvm")" -o "$(native "$out/j2llvm.dll")" -O 3 --cpu x86-64-v3
+fi
+
 report="$out/report.md"
 {
     echo "compiler: $("$CC" --version | head -1); flags $flags; microseconds per call, best of several (lower is better)"
@@ -51,6 +60,10 @@ report="$out/report.md"
         echo "== $f ($(wc -c < "$out/$f.stripped") bytes)"
         "$out/$f$exe"
     done
+    if [ -n "${J2LLVM:-}" ]; then
+        echo "== j2llvm, called from the JVM ($(wc -c < "$out/j2llvm.dll") bytes)"
+        java --enable-native-access=ALL-UNNAMED -cp "$(native "$out/j2llvm-bench")" WhisperBench "$(native "$out/j2llvm.dll")"
+    fi
     echo "== jvm vector api"
     java --add-modules jdk.incubator.vector -cp "$(native "$out/jvm")" KernelTileVec 2>/dev/null
 } | tee "$report"
