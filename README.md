@@ -1,4 +1,4 @@
-> **This is the TeaVM fork of [j2native](https://github.com/j2native), called teavmc until December 2026: unofficial, experimental, not affiliated with TeaVM.** What it tries and why: [TEAVMC.md](TEAVMC.md). For TeaVM itself go to [konsoletyper/teavm](https://github.com/konsoletyper/teavm).
+> **This is the TeaVM fork of [j2native](https://github.com/j2native), called teavmc until December 2026: unofficial, not affiliated with TeaVM, and frozen since 2026-12-19. The work goes on in [j2llvm](https://github.com/j2native/j2llvm).** What it tried and what it measured: [TEAVMC.md](TEAVMC.md). For TeaVM itself go to [konsoletyper/teavm](https://github.com/konsoletyper/teavm).
 
 # TeaVM
 

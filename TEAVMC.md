@@ -1,5 +1,7 @@
 # An unofficial, experimental fork of TeaVM (teavmc)
 
+**Frozen since 2026-12-19.** The road from Java to native goes on in [j2llvm](https://github.com/j2native/j2llvm), through LLVM; why is told on the [j2native page](https://github.com/j2native). Nothing here is thrown away: the work on threads, collectors and real-time audio is kept under the `parked/` tags.
+
 This is not TeaVM and not affiliated with it. The fork lives at [j2native/teavm](https://github.com/j2native/teavm); the GitHub organisation was called teavmc until December 2026, and the code, the scorecard and the workflows still use that name for what this fork adds. An organisation called teavmc on GitHub today is not ours. [TeaVM](https://github.com/konsoletyper/teavm) is Alexey Andreev's ahead-of-time compiler for Java bytecode; all credit for it is his and its contributors'. This fork is licensed like TeaVM (Apache-2.0) and follows its releases.
 
 ## What this fork tries
